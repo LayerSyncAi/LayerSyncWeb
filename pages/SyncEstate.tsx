@@ -1,9 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useOutletContext } from 'react-router-dom';
-import { ArrowDown, ArrowRight, ArrowUpRight, Bell, Check, ChevronDown, LayoutGrid, Play, ToggleRight, Users, X } from 'lucide-react';
+import { Apple, ArrowDown, ArrowRight, ArrowUpRight, Bell, Check, ChevronDown, LayoutGrid, Play, ToggleRight, Users, X } from 'lucide-react';
 import { useContact, WhatsAppGlyph } from '../components/contact/ContactProvider';
-import { SYNC_ESTATE_URL } from '../lib/contact';
+import { APP_STORE_URL, GOOGLE_PLAY_URL, SYNC_ESTATE_URL } from '../lib/contact';
 import {
     beyond,
     faq,
@@ -77,6 +77,35 @@ const PrimaryButton: React.FC<{ onClick: () => void; children: React.ReactNode; 
         <WhatsAppGlyph className="h-5 w-5" />
         {children}
     </button>
+);
+
+const STORES = [
+    { icon: Apple, lead: 'Download on the', store: 'App Store', href: APP_STORE_URL },
+    { icon: Play, lead: 'Get it on', store: 'Google Play', href: GOOGLE_PLAY_URL },
+] as const;
+
+/** Links to the app's two store listings. */
+const StoreLinks: React.FC<Theme> = ({ dark }) => (
+    <ul className="grid w-full max-w-[420px] grid-cols-1 gap-3 min-[420px]:grid-cols-2" aria-label="Get the SyncEstate app">
+        {STORES.map((s) => (
+            <li key={s.store}>
+                <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`flex items-center gap-3 rounded-2xl border px-5 py-3 text-left transition-colors ${
+                        dark ? 'border-white/15 bg-white/5 text-white hover:border-white/40' : 'border-black/15 bg-white text-gray-900 hover:border-black/40'
+                    }`}
+                >
+                    <s.icon aria-hidden className="h-6 w-6 flex-none" strokeWidth={1.6} />
+                    <span className="flex flex-col leading-tight">
+                        <span className={`whitespace-nowrap text-[11px] ${dark ? 'text-white/60' : 'text-gray-600'}`}>{s.lead}</span>{' '}
+                        <span className="whitespace-nowrap text-[15px] font-medium">{s.store}</span>
+                    </span>
+                </a>
+            </li>
+        ))}
+    </ul>
 );
 
 /* ------------------------------------------------------------------ VSL */
@@ -191,7 +220,10 @@ export const SyncEstate: React.FC = () => {
                             See every module <ArrowDown className="h-4 w-4" />
                         </a>
                     </motion.div>
-                    <p className={`mt-6 font-mono text-[11px] ${faint}`}>{hero.micro}</p>
+                    <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.3 }} className="mt-8 flex w-full justify-center">
+                        <StoreLinks dark={dark} />
+                    </motion.div>
+                    <p className={`mt-5 font-mono text-[11px] ${faint}`}>{hero.micro}</p>
                 </div>
             </section>
 
@@ -445,6 +477,7 @@ export const SyncEstate: React.FC = () => {
                         <a href={`${SYNC_ESTATE_URL}/login`} target="_blank" rel="noopener noreferrer" className={`text-sm underline-offset-4 hover:underline ${muted}`}>
                             Already on SyncEstate? Log in
                         </a>
+                        <StoreLinks dark={dark} />
                     </div>
                 </motion.div>
             </section>
